@@ -17,11 +17,19 @@ final class Cham: XCTestCase {
     if bam("Video hướng dẫn", { self.co("Hướng dẫn quay tháng 1").exists }) {
       sleep(6); chup("2_video_a"); sleep(5); chup("3_video_b")
       bam("Đóng", { !self.co("Hướng dẫn quay tháng 1").exists }) }
-    let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    let hoi = { () -> XCUIElement? in for a in [self.s, sb] { let b = a.buttons.matching(NSPredicate(format: "label IN %@", ["Open", "Mở"])).firstMatch; if b.exists { return b } }; return nil }
-    if bam("HỆ TRAINER", { hoi() != nil || self.dt.state == .runningForeground }) { chup("4_hoi_mo_dingtalk"); hoi()?.tap()
-      ghi("DingTalk gia mo len: \(dt.wait(for: .runningForeground, timeout: 20))")
-      let l = dt.staticTexts.matching(NSPredicate(format: "label CONTAINS 'DA NHAN'")).firstMatch; ghi("dia chi nhan duoc: \(l.waitForExistence(timeout: 10) ? l.label : "khong co")"); chup("5_dingtalk") } }
+    dingtalk("HỆ TRAINER", "4_trang_that") }
+  let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  // bam nut, dong y hop hoi, xem app DingTalk gia co nhan dung dia chi khong
+  func dingtalk(_ nut: String, _ anh: String) {
+    s.activate(); let e = co(nut); guard e.waitForExistence(timeout: 20) else { ghi("\(nut): khong thay nut"); return }
+    for lan in 1...3 { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      for _ in 0..<12 { sleep(1)
+        for a in [s, sb] { for t in ["Open", "Mở"] { let b = a.buttons[t].firstMatch; if b.exists { chup(anh + "_hoi"); b.tap(); sleep(2) } } }
+        if dt.state == .runningForeground { let l = dt.staticTexts.matching(NSPredicate(format: "label CONTAINS 'DA NHAN'")).firstMatch; _ = l.waitForExistence(timeout: 8); sleep(1); ghi("\(nut): DINGTALK MO, lan \(lan), \(l.exists ? l.label : "khong nhan dia chi")"); chup(anh + "_ok"); return }
+        for a in [s, sb] { let k = a.alerts.firstMatch; if k.exists { ghi("\(nut): bao loi '\(k.label)'"); chup(anh + "_loi"); k.buttons.firstMatch.tap(); return } } } }
+    ghi("\(nut): khong co gi xay ra"); chup(anh + "_khong") }
+  func test0_doi_chung() { dt.launch(); sleep(2); ghi("app DingTalk gia da cai: \(dt.state == .runningForeground)"); s.launch(); sleep(5)
+    for n in ["LOAI MOT", "LOAI HAI", "LOAI BA", "LOAI BON"] { mo("http://127.0.0.1:8123/lk.html?x=\(n.suffix(2))", "LOAI MOT"); sleep(2); dingtalk(n, "0_" + n) } }
   func test2_kho() { s.launch(); sleep(3)
     mo("https://quangmanhedu.github.io/kho-y-tuong-pg/?t=2#tim-anh", "Chép cả lời thoại")
     bam("Chép cả lời thoại", { self.co("Đã chép").exists }); 
