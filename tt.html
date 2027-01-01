@@ -280,6 +280,8 @@ html:has(>body.pgm),html:has(>body.qlm){background:#f2f4f3}.pgm,.qlm{--bg:#f2f4f
 (function () {
   'use strict';
   /* KHU TRAINER: báo app 'trang đã mở được' — BẮT BUỘC giữ dòng này, thiếu thì app tự quay về bản trước sau 15 giây */ try { parent.postMessage({ tt: 1, type: 'san' }, '*'); } catch (e) {}
+  // App bắt đầu đếm 15 giây SAU khi máy chủ trả lời; lần mở thứ hai trang chạy ngay từ bản lưu trên máy nên tín hiệu ở trên đến trước lúc đếm và bị bỏ qua, app tưởng trang hỏng rồi quay về bản cũ (01/01/2027). Vì vậy phải báo lặp lại.
+  setInterval(function () { try { parent.postMessage({ tt: 1, type: 'san' }, '*'); } catch (e) {} }, 5000);
   var $ = function (id) { return document.getElementById(id); };
   var S = { napL: '', napS: '', napT: '', xlG: '', d: null, tab: 'tq', thang: '', ky: 'thang', q: '', loc: 'all', vdLoai: 'cao', nap: null, napQ: '', xlMo: '', ht: 'tag' };
   var cho = {}, seq = 0;
