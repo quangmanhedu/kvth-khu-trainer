@@ -5,31 +5,25 @@ permissions: { contents: read }
 jobs:
   thu:
     runs-on: macos-15
-    timeout-minutes: 14
+    timeout-minutes: 20
     strategy: { fail-fast: false, matrix: { may: ["iPhone 16", "iPhone SE (3rd generation)"] } }
     steps:
       - uses: actions/checkout@v4
       - name: Chuan bi va thu
         env: { MAY: "${{ matrix.may }}" }
         run: |
-          mkdir -p kq DT.app; xcrun simctl list devices available | grep -i iphone | head -20
-          UDID=$(xcrun simctl list devices available | grep -F "    $MAY (" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          set -o pipefail; mkdir -p kq
+          UDID=$(xcrun simctl list devices available | grep -F "    $MAY (" | tail -1 | grep -oE '[0-9A-F-]{36}' || true)
           [ -n "$UDID" ] || UDID=$(xcrun simctl create thu "$MAY")
-          (xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b) >/dev/null 2>&1 &
-          B=$!
-          python3 -m venv v && v/bin/pip -q install selenium
-          sudo safaridriver --enable
-          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator app.swift -o DT.app/DT
-          plutil -create xml1 DT.app/Info.plist
-          plutil -insert CFBundleIdentifier -string thu.dingtalk DT.app/Info.plist
-          plutil -insert CFBundleExecutable -string DT DT.app/Info.plist
-          plutil -insert CFBundleName -string DingTalkGia DT.app/Info.plist
-          plutil -insert CFBundleVersion -string 1 DT.app/Info.plist
-          plutil -insert CFBundleURLTypes -json '[{"CFBundleURLName":"dt","CFBundleURLSchemes":["dingtalk"]}]' DT.app/Info.plist
-          codesign -s - DT.app
-          wait $B || true
-          xcrun simctl install "$UDID" DT.app
-          v/bin/python thu.py "$MAY" "$UDID"
+          xcrun simctl boot "$UDID" || true
+          nohup python3 may_chu.py >/dev/null 2>&1 &
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen >/dev/null && xcodegen -q
+          xcodebuild -project DT.xcodeproj -scheme Cham -destination "id=$UDID" -derivedDataPath dd -quiet build-for-testing
+          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          curl -s -o /dev/null -w 'may chu %{http_code}\n' http://127.0.0.1:8123/pg.html
+          xcodebuild -project DT.xcodeproj -scheme Cham -destination "id=$UDID" -derivedDataPath dd -resultBundlePath kq.xcresult test-without-building > log.txt 2>&1 || true
+          grep -E "KQ\||error:|Test Case.*(passed|failed)" log.txt | tee kq/kq.txt
+          xcrun xcresulttool export attachments --path kq.xcresult --output-path kq || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.may }}", path: kq, retention-days: 5 }

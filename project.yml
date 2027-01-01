@@ -1,0 +1,18 @@
+name: DT
+options: { bundleIdPrefix: thu }
+settings: { base: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", IPHONEOS_DEPLOYMENT_TARGET: "17.0", GENERATE_INFOPLIST_FILE: "YES" } }
+targets:
+  DT:
+    type: application
+    platform: iOS
+    sources: [app.swift]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: thu.dingtalk, GENERATE_INFOPLIST_FILE: "NO" } }
+    info: { path: DT-Info.plist, properties: { CFBundleDisplayName: DingTalkGia, UILaunchScreen: {}, CFBundleURLTypes: [ { CFBundleURLName: dt, CFBundleURLSchemes: [dingtalk] } ] } }
+  Cham:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [cham]
+    dependencies: [ { target: DT } ]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: thu.cham } }
+schemes:
+  Cham: { build: { targets: { DT: all, Cham: [test] } }, test: { targets: [Cham] } }
