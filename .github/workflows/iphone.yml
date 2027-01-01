@@ -1,10 +1,11 @@
 name: Thu iPhone gia lap
 on: { push: { branches: [thu-iphone] } }
+concurrency: { group: iphone, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   thu:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 14
     strategy: { fail-fast: false, matrix: { may: ["iPhone 16", "iPhone SE (3rd generation)"] } }
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +29,6 @@ jobs:
           codesign -s - DT.app
           wait $B || true
           xcrun simctl install "$UDID" DT.app
-          (cd trang && python3 -m http.server 8123 >/dev/null 2>&1 &)
           v/bin/python thu.py "$MAY" "$UDID"
       - if: always()
         uses: actions/upload-artifact@v4
