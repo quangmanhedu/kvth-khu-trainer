@@ -1,0 +1,35 @@
+name: Thu iPhone gia lap
+on: { push: { branches: [thu-iphone] } }
+permissions: { contents: read }
+jobs:
+  thu:
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { may: ["iPhone 16", "iPhone SE (3rd generation)"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chuan bi va thu
+        env: { MAY: "${{ matrix.may }}" }
+        run: |
+          mkdir -p kq DT.app; xcrun simctl list devices available | grep -i iphone | head -20
+          UDID=$(xcrun simctl list devices available | grep -F "    $MAY (" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          [ -n "$UDID" ] || UDID=$(xcrun simctl create thu "$MAY")
+          (xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b) >/dev/null 2>&1 &
+          B=$!
+          python3 -m venv v && v/bin/pip -q install selenium
+          sudo safaridriver --enable
+          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator app.swift -o DT.app/DT
+          plutil -create xml1 DT.app/Info.plist
+          plutil -insert CFBundleIdentifier -string thu.dingtalk DT.app/Info.plist
+          plutil -insert CFBundleExecutable -string DT DT.app/Info.plist
+          plutil -insert CFBundleName -string DingTalkGia DT.app/Info.plist
+          plutil -insert CFBundleVersion -string 1 DT.app/Info.plist
+          plutil -insert CFBundleURLTypes -json '[{"CFBundleURLName":"dt","CFBundleURLSchemes":["dingtalk"]}]' DT.app/Info.plist
+          codesign -s - DT.app
+          wait $B || true
+          xcrun simctl install "$UDID" DT.app
+          (cd trang && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          v/bin/python thu.py "$MAY" "$UDID"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.may }}", path: kq, retention-days: 5 }
