@@ -255,6 +255,7 @@ html:has(>body.pgm),html:has(>body.qlm){background:#f2f4f3}.pgm,.qlm{--bg:#f2f4f
 .pgtoi #pg>.sec,.pgtoi #pg>.cb11,.pg3,.pg1{margin-bottom:12px}
 :is(.pgtoi,.sldoi) .pgt .bar.an{display:none}
 .sp2 em{font:inherit;color:inherit}.sp2 em::before{content:"·";margin:0 4px}.pg3 #pgFd em{font-style:normal}.pg3 #pgFd em::before{content:"·";margin:0 5px}
+.khoy{display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 12px;padding:10px 16px;border-radius:14px;background:#fff4cf;border:1px solid #efd58a;color:#43304f;text-decoration:none}.khoy svg{width:32px;height:32px;flex:none}.khoy span{flex:1}.khoy b{display:block;font-size:16px}.khoy small{display:block;font-size:13px;color:#6b5a3a}.khoy em{font-style:normal;font-size:22px}
 .pg1 summary{min-height:52px}.pg1{padding:0 18px}.pg1 summary a,.pg1 .s{font-weight:600}.pgtoi .sec>.sh h3{font-size:17px}.pgtoi #pg>.sec:not(.pgt){padding:18px}.pgtoi .pgv a{border-top-color:var(--line);font-size:14px}.pgtoi .pgv .v{font-weight:600}.pgtoi .pgv .ok{font-weight:600}.pgtoi .pgso{font-size:13px;color:var(--mut)}
 .pgm .pgk.cam,.pgm .pgk.do{background:#fff}.pgm .npg{border:0;background:var(--bg);border-radius:14px}.pgm .npg span{background:#0b6b3a}.pgm .pgnap input{border:0;background:var(--bg);border-radius:12px}.pgm .pgnap .btn{border-radius:12px}
 .pgm .cb11,.sldoi .cb11{margin:0;border:0;border-radius:14px;background:#fff4d6;padding:12px 16px}
@@ -568,6 +569,8 @@ html:has(>body.pgm),html:has(>body.qlm){background:#f2f4f3}.pgm,.qlm{--bg:#f2f4f
     return { all: all, tag: tag, khong: all.length - tag.length, dat: tag.filter(datView), theo: theo,
       cuoi: cua.reduce(function (a, v) { return v[2] > a ? v[2] : a; }, '') };
   }
+  // Nút sang Kho ý tưởng (02/01/2027, Mạnh): kèm mã người đang đăng nhập để giữ đúng tiến trình khi đổi máy. Mã nằm sau dấu # nên không gửi lên máy chủ web. Đang "Xem như" người khác thì không kèm mã.
+  function khoNut() { var ma = S.xem ? '' : String(S.d.me.ma || ''); return '<a class="khoy" target="_blank" rel="noopener" href="https://quangmanhedu.github.io/kho-y-tuong-pg/' + (/^[0-9A-Za-z]{4,16}$/.test(ma) ? '#ma=' + ma : '') + '"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#43304f" d="M0 1h12v10H0z"/><path fill="#fff" d="M1 2h2v1H1zM5 2h2v1H5zM9 2h2v1H9zM1 5h10v5H1z"/><path fill="#e2783d" d="M5 6h1v3H5zM6 7h1v1H6z"/></svg><span><b>Xưởng phim của tôi</b><small>Mỗi ngày một video, có sẵn lời</small></span><em>›</em></a>'; }
   function vePG() {
     var d = S.d, K = ky(), me = (d.ng0 || d.ng).filter(function (x) { return x.ma === d.me.ma; })[0] || { ten: d.me.ten, ma: d.me.ma }, h = me.h, KB = 'https://techhcontent.github.io/';
     var laP = d.me.vaiTro === 'PG', D = demPG(me, K, ''), coThe = laP && coHashtag(); if (!coThe && laP) S.doiCd = '';
@@ -583,7 +586,7 @@ html:has(>body.pgm),html:has(>body.qlm){background:#f2f4f3}.pgm,.qlm{--bg:#f2f4f
     else oKenh = '<details class="pg1"><summary><span class="k">' + anh('tiktok') + 'Kênh của bạn</span><a target="_blank" rel="noopener" href="https://www.tiktok.com/@' + encodeURIComponent(h) + '">@' + esc(h) + '</a>' + (me.ok === -1 ? '<small>chờ robot đọc 7h sáng</small>' : '') + '<span class="s">Sửa</span></summary>' + oNap('https://www.tiktok.com/@' + h) + '</details>';
     // 2. kịch bản
     // 2b. thư mục video (18/12, Mạnh PIC Region MKT): nộp video tự quay vào Video Raw, lấy video đã edit ở Video Edited
-    o += '<div class="pg3"><div class="pgkh">' + pgNut('<i>🎬</i><span>Tạo kịch bản<br>quay hôm nay</span>', KB, '', 'kb') + hdThe() + '</div>' + '<div id="pgFd">' + pgNut(anh('drive') + 'Video Raw', '', '', '') + pgNut(anh('drive') + 'Video Edited', '', '', '') + '</div></div>';
+    o += '<div class="pg3"><div class="pgkh">' + pgNut('<i>🎬</i><span>Tạo kịch bản<br>quay hôm nay</span>', KB, '', 'kb') + hdThe() + '</div>' + '<div id="pgFd">' + pgNut(anh('drive') + 'Video Raw', '', '', '') + pgNut(anh('drive') + 'Video Edited', '', '', '') + '</div></div>' + khoNut();
     if (coThe) o += cdThanh(cdX, demCd);
     // 3. tiến độ: 2 thanh, số video đã đăng và số video đạt chuẩn (trên mức view tối thiểu)
     o += '<section class="sec pgt">' + khungHai(tag.length, dat.length, L, 1, K.dangChay && mt ? Math.min(100, Math.round(can / mt * 100)) : -1) +
